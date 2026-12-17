@@ -1,0 +1,20 @@
+{
+  "name": "claude-to-chatgpt-apps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Audit and migrate Claude Code marketplace plugins into standalone and unified ChatGPT Apps.",
+  "packageManager": "pnpm@10.0.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "dev:hub": "pnpm --filter @studio/unified-hub dev"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
