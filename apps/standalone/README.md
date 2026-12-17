@@ -1,0 +1,1 @@
+The converter will emit one independently deployable app per eligible marketplace entry. Each generated app must include pinned provenance, license evidence, reviewed MCP schemas, tests, deployment metadata, and explicit enabled/disabled release state. Marketplace metadata alone never makes an app production-ready.
