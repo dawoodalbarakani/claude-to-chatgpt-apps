@@ -88,6 +88,13 @@ function textValue(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
+function redactPotentialSecrets(content: string): string {
+  return content
+    .replace(/(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)["']?\\s*[:=]\\s*["']?)([^"'\\s,;]+)(["']?)/gi, '$1[REDACTED]$3')
+    .replace(/(authorization\\s*:\\s*bearer\\s+)[A-Za-z0-9._~+\\/-]+/gi, '$1[REDACTED]')
+    .replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})\\b/g, '[REDACTED_TOKEN]');
+}
+
 function safeId(value: string): string {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'plugin';
@@ -163,7 +170,7 @@ export function inspectPluginSource(bundle: PluginSourceBundle): MigrationPackag
       id: safeId(file.path),
       title: titleFromPath(file.path, 'Workflow'),
       sourcePath: file.path,
-      instructions: file.content,
+      instructions: redactPotentialSecrets(file.content),
       kind: classifyFile(file.path) as 'command' | 'agent',
       requiresHumanReview: true
     }));
