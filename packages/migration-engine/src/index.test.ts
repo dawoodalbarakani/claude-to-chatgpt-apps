@@ -13,7 +13,7 @@ describe('inspectPluginSource', () => {
     const result = inspectPluginSource(bundle([
       { path: '.claude-plugin/plugin.json', content: JSON.stringify({ name: 'Example Tools', description: 'Useful tools' }) },
       { path: 'skills/review/SKILL.md', content: 'Review changes carefully.' },
-      { path: 'LICENSE', content: 'MIT' },
+      { path: 'LICENSE.md', content: 'MIT' },
       { path: 'README.md', content: '# Example Tools' }
     ]));
     expect(result.app.enabled).toBe(false);
@@ -21,6 +21,7 @@ describe('inspectPluginSource', () => {
     expect(result.artifacts['app/instructions.md']).toContain('# Example Tools');
     expect(result.blockers).toEqual([]);
     expect(result.inventory.map(item => item.kind)).toContain('skill');
+    expect(result.inventory.map(item => item.kind)).toContain('license');
   });
 
   it('redacts credential-like values from generated skill and workflow content', () => {
