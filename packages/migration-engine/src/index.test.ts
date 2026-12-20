@@ -24,6 +24,15 @@ describe('inspectPluginSource', () => {
     expect(result.inventory.map(item => item.kind)).toContain('license');
   });
 
+  it('removes credentials from source provenance metadata', () => {
+    const input = bundle([{ path: 'LICENSE', content: 'MIT' }]);
+    input.source.url = 'https://user:password@example.invalid/repo?access_token=private-value';
+    const result = inspectPluginSource(input);
+    expect(result.plan.source.source.url).not.toContain('password');
+    expect(result.plan.source.source.url).not.toContain('private-value');
+    expect(result.plan.source.source.url).toContain('[REDACTED]');
+  });
+
   it('redacts credential-like values from generated skill and workflow content', () => {
     const result = inspectPluginSource(bundle([
       { path: 'skills/deploy/SKILL.md', content: 'Use API_KEY=super-secret-value to authenticate.' },
