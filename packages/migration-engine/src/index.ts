@@ -195,6 +195,9 @@ export function inspectPluginSource(bundle: PluginSourceBundle): MigrationPackag
       for (const [serverName, raw] of Object.entries(servers as Record<string, unknown>)) {
         const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
         const type = textValue(value.type);
+        const transport = type === 'stdio' || typeof value.command === 'string'
+          ? 'stdio'
+          : type === 'http' || typeof value.url === 'string' ? 'http' : 'unknown';
         mcpServers.push({
           id: safeId(serverName),
           sourcePath: mcpFile.path,
