@@ -16,7 +16,10 @@ function normalizeIdentifier(value: string, label: string): string {
   return normalized;
 }
 
-export function namespaceTool<T extends ToolDefinition>(pluginId: string, tool: T): T {
+export function namespaceTool<Input, Output>(
+  pluginId: string,
+  tool: ToolDefinition<Input, Output>
+): ToolDefinition<Input, Output> {
   if (!tool || typeof tool !== 'object') throw new TypeError('Tool definition is required.');
   const plugin = normalizeIdentifier(pluginId, 'Plugin identifier');
   const name = normalizeIdentifier(tool.name, 'Tool name');
