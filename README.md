@@ -11,6 +11,7 @@ The project is a migration framework, not an automatic or lossless converter. Po
 - Inspect marketplace entries and normalize plugin metadata.
 - Classify source artifacts such as skills, commands, agents, MCP servers, hooks, scripts, and optional UI.
 - Produce migration plans with blockers, risk indicators, and human-review requirements.
+- Inspect a caller-supplied plugin source snapshot and export a disabled ChatGPT app draft, workflow drafts, inventory, and review report.
 - Track a plugin through provenance, license, security, implementation, verification, and release gates.
 - Prepare standalone app targets or a unified MCP gateway.
 
@@ -20,6 +21,7 @@ The project is a migration framework, not an automatic or lossless converter. Po
 | --- | --- | --- |
 | `packages/shared` | Shared domain types | Initial types |
 | `packages/converter` | Classification and migration planning | Initial heuristic implementation |
+| `packages/migration-engine` | Source snapshot inspection and migration package generation | Working, disabled-by-default draft exporter |
 | `packages/plugin-registry` | Lifecycle transitions and release gates | Initial state machine |
 | `packages/security` | Non-executing source-text triage | Heuristic checks only |
 | `packages/mcp-adapters` | Namespaced tool definitions | Minimal primitive |
@@ -47,6 +49,19 @@ pnpm dev:hub
 ```
 
 The health endpoint is available at `http://localhost:8787/health`. The discovery endpoint at `/.well-known/studio` explicitly reports that MCP is not yet configured.
+
+## First end-to-end migration slice
+
+The `@studio/migration-engine` package accepts a source snapshot supplied by the caller and produces a reviewable migration package:
+
+- `app/instructions.md`: consolidated skill instructions.
+- `app/workflow-drafts.json`: command and agent markdown represented as human-reviewed workflow drafts.
+- `migration-report.json`: blockers, warnings, inventory, and heuristic security findings.
+- `source-inventory.json`: source paths and artifact classifications.
+
+The output app is always disabled. MCP configuration is reduced to server names and transport hints; commands, arguments, environment values, and credentials are not copied. Hook configurations and critical security findings block progression. The engine does not clone repositories, install dependencies, execute imported code, create a runnable ChatGPT app, or deploy anything.
+
+The API is exported from `@studio/migration-engine` as `inspectPluginSource(bundle)`. See `packages/migration-engine/src/index.test.ts` for representative input and output behavior.
 
 ## Migration lifecycle
 
