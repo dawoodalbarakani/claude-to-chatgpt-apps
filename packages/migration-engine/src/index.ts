@@ -167,7 +167,7 @@ export function inspectPluginSource(bundle: PluginSourceBundle): MigrationPackag
 
   const skillFiles = [...files.values()].filter(file => classifyFile(file.path) === 'skill');
   const readme = [...files.values()].find(file => /^readme(?:\.[^/]*)?$/i.test(file.path.split('/').at(-1) ?? ''));
-  const instructionParts = skillFiles.map(file => `## ${titleFromPath(file.path, 'Skill')}\n\nSource: ${file.path}\n\n${file.content}`);
+  const instructionParts = skillFiles.map(file => `## ${titleFromPath(file.path, 'Skill')}\n\nSource: ${file.path}\n\n${redactPotentialSecrets(file.content)}`);
   const instructions = [
     `# ${name}`,
     description,
