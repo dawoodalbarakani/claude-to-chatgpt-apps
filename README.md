@@ -1,45 +1,112 @@
 # Claude to ChatGPT Apps Studio
 
-Migration toolkit for auditing Claude Code marketplace entries and converting eligible plugins into:
-- **Standalone ChatGPT Apps**: independently deployable MCP apps per eligible plugin.
-- **Unified App**: one MCP gateway with a registry and namespaced tools.
+An early-stage TypeScript toolkit for **auditing and planning the migration** of eligible Claude Code marketplace plugins into standalone ChatGPT Apps or a unified MCP application.
 
-This is a migration framework, not a claim that every marketplace plugin is automatically portable. Every source requires provenance, license, security, capability, and API-availability review.
+The project is a migration framework, not an automatic or lossless converter. Portability depends on source availability, licensing, security, supported ChatGPT capabilities, and the amount of redesign required.
+
+> **Status: experimental.** The current repository contains initial planning, registry, static security-triage, MCP namespacing, and unified-hub foundations. These components are not a claim of production readiness or complete plugin conversion.
+
+## What it is intended to do
+
+- Inspect marketplace entries and normalize plugin metadata.
+- Classify source artifacts such as skills, commands, agents, MCP servers, hooks, scripts, and optional UI.
+- Produce migration plans with blockers, risk indicators, and human-review requirements.
+- Track a plugin through provenance, license, security, implementation, verification, and release gates.
+- Prepare standalone app targets or a unified MCP gateway.
 
 ## Workspace
-- `packages/converter`: marketplace normalization, capability mapping, migration plans.
-- `packages/plugin-registry`: lifecycle state machine and release gates.
-- `packages/security`: static risk checks; never executes imported code.
-- `packages/mcp-adapters`: MCP tool namespacing primitives.
-- `apps/standalone`: generated per-plugin app targets.
-- `apps/unified-hub`: unified gateway scaffold.
+
+| Path | Responsibility | Current status |
+| --- | --- | --- |
+| `packages/shared` | Shared domain types | Initial types |
+| `packages/converter` | Classification and migration planning | Initial heuristic implementation |
+| `packages/plugin-registry` | Lifecycle transitions and release gates | Initial state machine |
+| `packages/security` | Non-executing source-text triage | Heuristic checks only |
+| `packages/mcp-adapters` | Namespaced tool definitions | Minimal primitive |
+| `apps/unified-hub` | HTTP health and discovery scaffold | MCP transport not configured |
+| `apps/standalone` | Generated standalone app target | Design notes only |
 
 ## Requirements
-Node.js 22+, pnpm 10+.
+
+- Node.js 22+
+- pnpm 10+
+
+## Getting started
 
 ```sh
 pnpm install
 pnpm typecheck
 pnpm test
+pnpm build
 ```
 
-## Lifecycle
-`DISCOVERED → SOURCE_RESOLVED → INSPECTED → LICENSE_REVIEW → SECURITY_REVIEW → PLANNED → IMPLEMENTED → VERIFIED → RELEASED`
+Run the unified hub scaffold:
 
-A release is blocked until license and security reviews are approved.
+```sh
+pnpm dev:hub
+```
 
-## Mapping
-| Claude artifact | ChatGPT target | Caveat |
-|---|---|---|
-| Skills | App skill/instructions | Rewrite for target tool contracts |
-| Commands | MCP tools/workflows | Define typed input/output |
+The health endpoint is available at `http://localhost:8787/health`. The discovery endpoint at `/.well-known/studio` explicitly reports that MCP is not yet configured.
+
+## Migration lifecycle
+
+```text
+DISCOVERED
+  -> SOURCE_RESOLVED
+  -> INSPECTED
+  -> LICENSE_REVIEW
+  -> SECURITY_REVIEW
+  -> PLANNED
+  -> IMPLEMENTED
+  -> VERIFIED
+  -> RELEASED
+```
+
+A plugin must not be marked released until license and security reviews are approved. Automated classification and static scanning never replace human review.
+
+## Mapping guidance
+
+| Claude artifact | Possible ChatGPT target | Important caveat |
+| --- | --- | --- |
+| Skills | App skills or instructions | Rewrite for target tool contracts |
+| Commands | MCP tools or workflows | Define typed input and output |
 | Agents | Bounded workflows | Rebuild orchestration explicitly |
-| MCP servers | MCP integrations | Audit transport, auth and hosting |
-| Hooks | Supported server events | Local hooks are not directly portable |
-| Shell/CLI | Hosted backend adapter | Never execute imported scripts |
-| UI | Optional MCP Apps UI | UI is optional |
+| MCP servers | MCP integrations | Audit transport, authentication, schemas, and hosting |
+| Hooks | Supported server events | Local lifecycle hooks are not directly portable |
+| Shell / CLI | Reviewed backend adapter | Never execute imported scripts |
+| UI | Optional MCP Apps UI | Rebuild only when useful |
 
-## Security
-Treat marketplace metadata and source as untrusted. Never run imported hooks, shell scripts, install scripts, or build steps during discovery. Pin source commits, record license evidence, review network/filesystem/process/secret access, and keep generated apps disabled until tests and human review pass.
+## Security model and limitations
 
-The official marketplace discovery snapshot used to start this project contained 316 entries on 2026-12-17. This is a discovery count, not an approval or portability count.
+- Treat marketplace metadata and source as untrusted input.
+- Never execute imported hooks, shell scripts, package lifecycle scripts, or build steps during discovery.
+- Pin inspected source to immutable revisions where possible.
+- Record provenance and license evidence.
+- Review process execution, network access, filesystem access, and secret handling.
+- Static scanning is heuristic triage, not a sandbox, full static-analysis engine, or proof that code is safe.
+- Keep generated integrations disabled until tests and human review are complete.
+
+See [SECURITY.md](SECURITY.md) and [docs/maintainer-readiness.md](docs/maintainer-readiness.md).
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Contributions should include tests, documentation, and a clear description of security and compatibility implications.
+
+## Project evidence
+
+The discovery inventory in [docs/marketplace-snapshot.md](docs/marketplace-snapshot.md) records 316 upstream marketplace entries observed on 2026-12-17. This is a source-discovery count only. It is **not** a count of converted plugins, compatible plugins, users, downloads, or production integrations.
+
+Current adoption and maintenance evidence must be taken from live repository metrics and real downstream usage. Do not infer adoption from the size of the marketplace inventory.
+
+## Roadmap
+
+1. Harden input validation and migration-plan tests.
+2. Expand provenance and license evidence models.
+3. Add structured, explainable security findings and review gates.
+4. Implement an end-to-end conversion vertical slice for a deliberately selected, permissively licensed example.
+5. Add verified MCP transport and generated-app integration tests.
+6. Publish a release only after reproducible installation, tests, security review, and documentation are in place.
+
+## License
+
+The repository includes an MIT license. Third-party marketplace plugins retain their own licenses and terms; this project's license does not grant rights to imported content.
