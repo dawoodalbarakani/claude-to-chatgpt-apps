@@ -92,6 +92,7 @@ function redactPotentialSecrets(content: string): string {
   return content
     .replace(/(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)["']?\\s*[:=]\\s*["']?)([^"'\\s,;]+)(["']?)/gi, '$1[REDACTED]$3')
     .replace(/(authorization\\s*:\\s*bearer\\s+)[A-Za-z0-9._~+\\/-]+/gi, '$1[REDACTED]')
+    .replace(/(https?:\\/\\/)[^/@\\s]+@/gi, '$1[REDACTED]@')
     .replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})\\b/g, '[REDACTED_TOKEN]');
 }
 
@@ -142,7 +143,17 @@ export function inspectPluginSource(bundle: PluginSourceBundle): MigrationPackag
   if (!name) throw new TypeError('Plugin name is required.');
 
   const description = redactPotentialSecrets(textValue(pluginManifest.description) ?? textValue(bundle.description) ?? '');
-  const entry: MarketplaceEntry = { name, description, source: bundle.source };
+  const rawSource = bundle.source && typeof bundle.source === 'object' && !Array.isArray(bundle.source)
+    ? bundle.source as Record<string, unknown>
+    : {};
+  const safeSource: MarketplaceEntry['source'] = {
+    sourceType: textValue(rawSource.sourceType) ?? ''
+  };
+  for (const key of ['url', 'ref', 'path']) {
+    const value = textValue(rawSource[key]);
+    if (value) safeSource[key] = redactPotentialSecrets(value);
+  }
+  const entry: MarketplaceEntry = { name, description, source: safeSource };
   const plan = createMigrationPlan(entry);
   const inventory: ArtifactRecord[] = [...files.values()].map(file => ({
     path: file.path,
