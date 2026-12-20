@@ -23,6 +23,18 @@ describe('inspectPluginSource', () => {
     expect(result.inventory.map(item => item.kind)).toContain('skill');
   });
 
+  it('redacts credential-like values from generated skill and workflow content', () => {
+    const result = inspectPluginSource(bundle([
+      { path: 'skills/deploy/SKILL.md', content: 'Use API_KEY=super-secret-value to authenticate.' },
+      { path: 'commands/deploy.md', content: 'Authorization: Bearer abcdefghijklmnopqrstuvwxyz123456' },
+      { path: 'LICENSE', content: 'MIT' }
+    ]));
+    const exported = JSON.stringify(result.artifacts);
+    expect(exported).not.toContain('super-secret-value');
+    expect(exported).not.toContain('abcdefghijklmnopqrstuvwxyz123456');
+    expect(exported).toContain('[REDACTED]');
+  });
+
   it('turns command and agent markdown into reviewable workflow drafts', () => {
     const result = inspectPluginSource(bundle([
       { path: 'commands/release.md', content: 'Prepare a release checklist.' },
