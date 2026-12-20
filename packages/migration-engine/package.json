@@ -1,0 +1,16 @@
+{
+  "name": "@studio/migration-engine",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@studio/converter": "workspace:*",
+    "@studio/security": "workspace:*",
+    "@studio/shared": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}
