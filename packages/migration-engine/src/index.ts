@@ -63,7 +63,7 @@ const MAX_TOTAL_BYTES = 5_000_000;
 function safePath(input: string): string {
   if (typeof input !== 'string' || !input.trim()) throw new TypeError('Source file path is required.');
   const normalized = input.replace(/\\/g, '/').replace(/^\.\//, '');
-  if (normalized.startsWith('/') || normalized.split('/').some(part => part === '..' || part === '')) {
+  if (normalized.startsWith('/') || /^[a-z]:\//i.test(normalized) || normalized.includes('\0') || normalized.split('/').some(part => part === '..' || part === '')) {
     throw new TypeError(`Unsafe source file path: ${input}`);
   }
   return normalized;
@@ -141,7 +141,7 @@ export function inspectPluginSource(bundle: PluginSourceBundle): MigrationPackag
   const name = metadataName ?? bundle.name.trim();
   if (!name) throw new TypeError('Plugin name is required.');
 
-  const description = textValue(pluginManifest.description) ?? bundle.description ?? '';
+  const description = redactPotentialSecrets(textValue(pluginManifest.description) ?? textValue(bundle.description) ?? '');
   const entry: MarketplaceEntry = { name, description, source: bundle.source };
   const plan = createMigrationPlan(entry);
   const inventory: ArtifactRecord[] = [...files.values()].map(file => ({
@@ -187,7 +187,7 @@ export function inspectPluginSource(bundle: PluginSourceBundle): MigrationPackag
         mcpServers.push({
           id: safeId(serverName),
           sourcePath: mcpFile.path,
-          transport: type === 'stdio' || type === 'http' ? type : 'unknown',
+          transport,
           requiresManualConfiguration: true,
           credentialsIncluded: false
         });
