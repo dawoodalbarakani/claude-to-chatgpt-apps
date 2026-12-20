@@ -1,2 +1,24 @@
-export interface ToolDefinition<Input=unknown,Output=unknown>{name:string;description:string;inputSchema:Record<string,unknown>;execute(input:Input):Promise<Output>}
-export function namespaceTool<T extends ToolDefinition>(pluginId:string,tool:T):T{const p=pluginId.replace(/[^a-zA-Z0-9_-]/g,'-');const n=tool.name.replace(/[^a-zA-Z0-9_-]/g,'-');return{...tool,name:p+'__'+n}}
+export interface ToolDefinition<Input = unknown, Output = unknown> {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  execute(input: Input): Promise<Output>;
+}
+
+function normalizeIdentifier(value: string, label: string): string {
+  const normalized = value
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64)
+    .replace(/-+$/g, '');
+  if (!normalized) throw new TypeError(`${label} must contain at least one letter or number.`);
+  return normalized;
+}
+
+export function namespaceTool<T extends ToolDefinition>(pluginId: string, tool: T): T {
+  if (!tool || typeof tool !== 'object') throw new TypeError('Tool definition is required.');
+  const plugin = normalizeIdentifier(pluginId, 'Plugin identifier');
+  const name = normalizeIdentifier(tool.name, 'Tool name');
+  return { ...tool, name: `${plugin}__${name}` };
+}
