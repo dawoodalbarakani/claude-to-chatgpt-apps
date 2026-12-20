@@ -108,8 +108,8 @@ function classifyFile(path: string): ArtifactRecord['kind'] {
   if (/(^|\.)mcp\.json$/.test(lower) || lower === '.mcp.json') return 'mcp-config';
   if (/(^|\/)hooks?\.json$/.test(lower)) return 'hook-config';
   if (/\.(sh|bash|zsh|js|cjs|mjs|ts|py|rb|ps1)$/.test(lower)) return 'script';
-  if (/^readme(?:\.[^/]*)?$/i.test(path.split('/').at(-1) ?? '') || /\.md$/i.test(path)) return 'documentation';
   if (/^(license|licence)(\.|$)/i.test(path.split('/').at(-1) ?? '')) return 'license';
+  if (/^readme(?:\.[^/]*)?$/i.test(path.split('/').at(-1) ?? '') || /\.md$/i.test(path)) return 'documentation';
   return 'other';
 }
 
