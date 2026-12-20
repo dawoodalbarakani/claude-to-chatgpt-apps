@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
-import { createHubServer } from './index.js';
+import { createHubServer, resolvePort } from './index.js';
 
 describe('unified hub HTTP surface', () => {
   const server = createHubServer();
@@ -14,6 +14,13 @@ describe('unified hub HTTP surface', () => {
 
   afterAll(async () => {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  });
+
+  it('validates the configured port', () => {
+    expect(resolvePort(undefined)).toBe(8787);
+    expect(resolvePort('3000')).toBe(3000);
+    expect(() => resolvePort('0')).toThrow('PORT must be an integer');
+    expect(() => resolvePort('not-a-port')).toThrow('PORT must be an integer');
   });
 
   it('exposes a health endpoint', async () => {
